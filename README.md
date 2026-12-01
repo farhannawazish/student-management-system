@@ -1,6 +1,6 @@
 # Student Management System
 
-A React dashboard and Express/MongoDB API for managing student records. The API requires a login token for student routes. Admin users can change records; student users have read-only access.
+A React dashboard and Express/MongoDB API for managing student records. All authenticated users can create, view, update, and delete student records.
 
 ## Requirements
 
@@ -18,7 +18,9 @@ A React dashboard and Express/MongoDB API for managing student records. The API 
 
 Vite forwards `/api` requests to the local backend. The backend health endpoint is `GET /api/health`.
 
-Register through the dashboard. New accounts are students by default. To create an admin, provide the `ADMIN_REGISTRATION_SECRET` as the admin setup key during registration. Never expose this key in a public deployment or commit it to source control.
+Register through the dashboard and sign in to manage student records. New accounts are students by default. To create an account with the admin role, provide the `ADMIN_REGISTRATION_SECRET` as the admin setup key during registration. The role does not affect student CRUD permissions. Never expose the setup key in a public deployment or commit it to source control.
+
+When the database has no student records, the server inserts six sample students that match the student schema. Existing student records are left unchanged. Any signed-in account can use **Add Student**, **Edit**, and **Delete** from the Students page.
 
 ## API
 
@@ -28,11 +30,11 @@ Login returns a bearer token. The frontend keeps the token in session storage an
 | --- | --- | --- |
 | POST | `/api/auth/register` | Public |
 | POST | `/api/auth/login` | Public, rate limited |
-| GET | `/api/students` | Admin, student |
-| GET | `/api/students/:id` | Admin, student |
-| POST | `/api/students` | Admin |
-| PUT | `/api/students/:id` | Admin |
-| DELETE | `/api/students/:id` | Admin |
+| GET | `/api/students` | Authenticated |
+| GET | `/api/students/:id` | Authenticated |
+| POST | `/api/students` | Authenticated |
+| PUT | `/api/students/:id` | Authenticated |
+| DELETE | `/api/students/:id` | Authenticated |
 
 Student fields are `name`, `email`, `age`, `marks`, `city`, and `department`. Age must be an integer from 1 to 120; marks must be from 0 to 100.
 

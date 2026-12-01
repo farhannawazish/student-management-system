@@ -2,6 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import Student from "../server/models/Student.js";
 import User from "../server/models/User.js";
+import { initialStudents } from "../server/db/seed.js";
+
+test("seed students satisfy the student schema", async () => {
+  for (const details of initialStudents) {
+    await assert.doesNotReject(new Student(details).validate());
+  }
+});
 
 test("student records accept valid details", async () => {
   const student = new Student({

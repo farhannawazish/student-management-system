@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import jwt from "jsonwebtoken";
-import { authenticate, authorizeAdmin } from "../server/middleware/auth.js";
+import { authenticate } from "../server/middleware/auth.js";
 
 const response = () => ({
   statusCode: 200,
@@ -25,18 +25,6 @@ test("authentication rejects a missing token", () => {
   });
 
   assert.equal(res.statusCode, 401);
-  assert.equal(continued, false);
-});
-
-test("admin authorization rejects a student", () => {
-  const res = response();
-  let continued = false;
-
-  authorizeAdmin({ user: { role: "student" } }, res, () => {
-    continued = true;
-  });
-
-  assert.equal(res.statusCode, 403);
   assert.equal(continued, false);
 });
 

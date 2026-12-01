@@ -7,23 +7,6 @@ const pageSize = 10
 const emptyFilters = { city: '', department: '', marksGreaterThan: '', ageFrom: '', ageTo: '' }
 const studentFields = ['name', 'email', 'age', 'marks', 'city', 'department']
 
-function EditIcon() {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden="true">
-      <path d="m13.8 3.2 3 3-9.6 9.6-4.1 1.1 1.1-4.1 9.6-9.6Z" />
-      <path d="m11.9 5.1 3 3M3.3 16.9h13.4" />
-    </svg>
-  )
-}
-
-function DeleteIcon() {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden="true">
-      <path d="M4.5 6h11l-.8 11h-9.4L4.5 6ZM3 4h14M8 4V2.5h4V4M8 8.5v5M12 8.5v5" />
-    </svg>
-  )
-}
-
 function Sidebar({ activePage, onNavigate, onLogout }) {
   const [academicsOpen, setAcademicsOpen] = useState(true)
   const [examOpen, setExamOpen] = useState(true)
@@ -342,8 +325,6 @@ function App() {
 
   if (!session) return <AuthScreen onAuthenticated={finishLogin} />
 
-  const isAdmin = session.user.role === 'admin'
-
   return (
     <div className="dashboard">
       <Sidebar activePage={activePage} onNavigate={setActivePage} onLogout={logout} />
@@ -392,19 +373,15 @@ function App() {
                     <option value="desc">High to low</option>
                   </select>
                 </label>
-                {isAdmin && (
-                  <>
-                    <button className="button button-outline" onClick={() => {
-                      setFormError('')
-                      setShowBulkForm(true)
-                    }}>
-                      <span>＋</span> Add Multiple
-                    </button>
-                    <button className="button button-primary" onClick={openNewForm}>
-                      <span>＋</span> Add New
-                    </button>
-                  </>
-                )}
+                <button className="button button-outline" onClick={() => {
+                  setFormError('')
+                  setShowBulkForm(true)
+                }}>
+                  <span>＋</span> Add Multiple
+                </button>
+                <button className="button button-primary" onClick={openNewForm}>
+                  <span>＋</span> Add Student
+                </button>
               </div>
             </div>
 
@@ -434,12 +411,12 @@ function App() {
                     <th>Marks</th>
                     <th>City</th>
                     <th>Department</th>
-                    {isAdmin && <th className="actions-column">Actions</th>}
+                    <th className="actions-column">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {loading ? (
-                    <tr><td colSpan={isAdmin ? 8 : 7} className="empty-state">Loading students...</td></tr>
+                    <tr><td colSpan={8} className="empty-state">Loading students...</td></tr>
                   ) : students.length ? students.map((student, index) => (
                     <tr key={student._id}>
                       <td>{(pageNumber - 1) * pageSize + index + 1}</td>
@@ -449,48 +426,48 @@ function App() {
                       <td><span className="marks-badge">{student.marks}</span></td>
                       <td>{student.city}</td>
                       <td>{student.department}</td>
-                      {isAdmin && (
-                        <td>
-                          <div className="row-actions">
-                            <button
-                              className="icon-button edit-button"
-                              aria-label={`Edit ${student.name}`}
-                              onClick={() => {
-                                setEditingStudent(student)
-                                setFormError('')
-                                setShowForm(true)
-                              }}
-                            >
-                              <EditIcon />
-                            </button>
-                            <button
-                              className="icon-button delete-button"
-                              aria-label={`Delete ${student.name}`}
-                              onClick={async () => {
-                                if (!window.confirm(`Delete ${student.name}?`)) return
-                                try {
-                                  await apiRequest(`/api/students/${student._id}`, {
-                                    method: 'DELETE',
-                                    token: session.token,
-                                  })
-                                  if (students.length === 1 && pageNumber > 1) {
-                                    setPageNumber(pageNumber - 1)
-                                  }
-                                  setRefreshKey((value) => value + 1)
-                                } catch (error) {
-                                  if (error.status === 401) logout()
-                                  else setLoadError(error.message)
+                      <td>
+                        <div className="row-actions">
+                          <button
+                            className="icon-button edit-button"
+                            aria-label={`Edit ${student.name}`}
+                            title={`Edit ${student.name}`}
+                            onClick={() => {
+                              setEditingStudent(student)
+                              setFormError('')
+                              setShowForm(true)
+                            }}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            className="icon-button delete-button"
+                            aria-label={`Delete ${student.name}`}
+                            title={`Delete ${student.name}`}
+                            onClick={async () => {
+                              if (!window.confirm(`Delete ${student.name}?`)) return
+                              try {
+                                await apiRequest(`/api/students/${student._id}`, {
+                                  method: 'DELETE',
+                                  token: session.token,
+                                })
+                                if (students.length === 1 && pageNumber > 1) {
+                                  setPageNumber(pageNumber - 1)
                                 }
-                              }}
-                            >
-                              <DeleteIcon />
-                            </button>
-                          </div>
-                        </td>
-                      )}
+                                setRefreshKey((value) => value + 1)
+                              } catch (error) {
+                                if (error.status === 401) logout()
+                                else setLoadError(error.message)
+                              }
+                            }}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </td>
                     </tr>
                   )) : (
-                    <tr><td colSpan={isAdmin ? 8 : 7} className="empty-state">No students found.</td></tr>
+                    <tr><td colSpan={8} className="empty-state">No students found.</td></tr>
                   )}
                 </tbody>
               </table>
@@ -528,7 +505,7 @@ function App() {
         )}
       </main>
 
-      {showForm && isAdmin && (
+      {showForm && (
         <StudentForm
           student={editingStudent}
           error={formError}
@@ -537,7 +514,7 @@ function App() {
           onSubmit={handleStudentSubmit}
         />
       )}
-      {showBulkForm && isAdmin && (
+      {showBulkForm && (
         <BulkForm
           error={formError}
           text={bulkText}

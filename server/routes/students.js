@@ -6,15 +6,15 @@ import {
   getStudents,
   updateStudent,
 } from "../controllers/students.js";
-import { authenticate, authorizeAdmin } from "../middleware/auth.js";
+import { authenticate } from "../middleware/auth.js";
 
 const router = express.Router();
 
 router.use(authenticate);
 router.get("/", getStudents);
 router.get("/:id", getStudent);
-router.post("/", authorizeAdmin, createStudent);
-router.put("/:id", authorizeAdmin, updateStudent);
-router.delete("/:id", authorizeAdmin, deleteStudent);
+router.post("/", createStudent);
+router.put("/:id", updateStudent);
+router.delete("/:id", deleteStudent);
 
 export default router;

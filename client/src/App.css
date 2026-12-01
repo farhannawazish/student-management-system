@@ -395,28 +395,22 @@ tbody tr:last-child td {
 }
 
 .icon-button {
-  display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
+  display: inline-flex;
+  min-width: 48px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
   border: 0;
   border-radius: 5px;
   background: transparent;
   cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .icon-button:hover {
   background: #f2f6fa;
-}
-
-.icon-button svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.6;
 }
 
 .edit-button {

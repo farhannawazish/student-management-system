@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Student from "../models/Student.js";
 import User from "../models/User.js";
+import { seedStudents } from "./seed.js";
 
 const connectDB = async () => {
   if (!process.env.MONGO_URI) {
@@ -12,6 +13,7 @@ const connectDB = async () => {
     autoIndex: process.env.NODE_ENV !== "production",
   });
   await Promise.all([Student.init(), User.init()]);
+  await seedStudents();
   console.log("MongoDB connection established");
 };
 
